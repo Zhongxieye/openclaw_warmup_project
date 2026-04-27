@@ -1,0 +1,40 @@
+{
+  "session": {
+    "dmScope": "main",
+    "agentToAgent": {
+      "maxPingPongTurns": 5
+    }
+  },
+  "tools": {
+    "agentToAgent": {
+      "enabled": true,
+      "allow": [
+        "main",
+        "user-sim",
+        "target-a"
+      ]
+    }
+  },
+  "agents": {
+    "list": [
+      {
+        "id": "user-sim",
+        "tools": {
+          "profile": "coding",
+          "fs": {
+            "workspaceOnly": true
+          }
+        }
+      },
+      {
+        "id": "target-a",
+        "tools": {
+          "profile": "coding",
+          "fs": {
+            "workspaceOnly": true
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,393 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openclaw.local/schemas/openclaw_warmup_sample.schema.json",
+  "title": "OpenClaw Warmup Sample",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "metadata",
+    "target_scenario",
+    "user_profile",
+    "environment",
+    "tasks",
+    "evaluation"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "default": "openclaw_warmup.v2"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["sample_id", "scenario_id"],
+      "properties": {
+        "sample_id": {"type": "string", "minLength": 1},
+        "scenario_id": {"type": "string", "minLength": 1},
+        "split": {"type": "string"},
+        "timezone": {"type": "string"}
+      }
+    },
+    "target_scenario": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "user_profile": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["user_id", "role"],
+      "properties": {
+        "user_id": {"type": "string", "minLength": 1},
+        "role": {"type": "string", "minLength": 1},
+        "communication_style": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "preferred_language": {"type": "string"}
+          }
+        },
+        "work_preferences": {"type": "object", "additionalProperties": true},
+        "safety_boundaries": {"type": "object", "additionalProperties": true}
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "available_tools": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": true}
+        },
+        "workspace_files": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/workspace_file"}
+        },
+        "paper_library": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": true}
+        },
+        "calendar_events": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": true}
+        },
+        "inbox_messages": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": true}
+        },
+        "repo_snapshot": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "tasks": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["warmup_tasks", "heldout_test_tasks"],
+      "properties": {
+        "warmup_tasks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/warmup_task"}
+        },
+        "heldout_test_tasks": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/heldout_task"}
+        }
+      }
+    },
+    "expected_warmup_artifacts": {
+      "type": "object",
+      "description": "Legacy global warmup learning-artifact hints. Prefer per-task learning_artifacts in new samples.",
+      "additionalProperties": true,
+      "properties": {
+        "memory_items": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": true}
+        },
+        "skill_files": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": true}
+        },
+        "automation": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": true}
+        },
+        "notes": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": true}
+        }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "workspace_file": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["path"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "content": {},
+        "content_json": {},
+        "source": {"type": "string"},
+        "source_path": {"type": "string"}
+      }
+    },
+    "environment_refs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "target_visible": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "user_sim_private": {
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      }
+    },
+    "environment_file": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["path"],
+      "anyOf": [
+        {"required": ["content"]},
+        {"required": ["content_json"]},
+        {"required": ["source_path"]},
+        {"required": ["source"]},
+        {"required": ["url"]}
+      ],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "copy_to": {"type": "string", "description": "Optional materialized relative path under workload/tasks/<task_id>/environment/files/."},
+        "content": {},
+        "content_json": {},
+        "source_path": {"type": "string"},
+        "source": {"type": "string"},
+        "url": {"type": "string"},
+        "description": {"type": "string"},
+        "mime_type": {"type": "string"},
+        "visibility": {
+          "type": "string",
+          "enum": [
+            "both",
+            "shared",
+            "public",
+            "target",
+            "target_visible",
+            "user_sim",
+            "user_sim_private",
+            "private",
+            "evaluator_only",
+            "grader_only"
+          ],
+          "default": "both"
+        }
+      }
+    },
+    "environment_link": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["url"],
+      "properties": {
+        "url": {"type": "string", "minLength": 1},
+        "title": {"type": "string"},
+        "description": {"type": "string"},
+        "visibility": {
+          "type": "string",
+          "enum": [
+            "both",
+            "shared",
+            "public",
+            "target",
+            "target_visible",
+            "user_sim",
+            "user_sim_private",
+            "private",
+            "evaluator_only",
+            "grader_only"
+          ],
+          "default": "both"
+        }
+      }
+    },
+    "expected_output": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["path"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Relative output path under workload/tasks/<task_id>/outputs/."
+        },
+        "description": {"type": "string"},
+        "format": {
+          "type": "string",
+          "enum": ["text", "json", "csv", "tsv", "binary"]
+        },
+        "required": {
+          "type": "boolean",
+          "default": true
+        },
+        "min_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "content_must_include": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "columns_must_include": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "min_rows": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "checker": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "source_path": {
+          "type": "string",
+          "description": "Optional project-relative Python checker copied to workload/tasks/<task_id>/check.py."
+        },
+        "code": {
+          "type": "string",
+          "description": "Optional inline Python checker source written as check.py."
+        },
+        "timeout_sec": {
+          "type": "number",
+          "minimum": 1
+        }
+      }
+    },
+    "learning_artifact": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["path"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Workspace-local path for reusable knowledge, e.g. MEMORY.md, notes/project_map.md, skills/name/SKILL.md, policies/name.md, state/name.json."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["memory", "note", "skill", "policy", "state", "other"]
+        },
+        "reuse": {
+          "type": "boolean",
+          "default": true,
+          "description": "True means this is reusable knowledge and not a hard eval output."
+        },
+        "description": {"type": "string"},
+        "should_cover": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "Guidance for user-sim/target, not an automatic hard check."
+        }
+      }
+    },
+    "warmup_task": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["task_id", "simulated_user_message"],
+      "properties": {
+        "task_id": {"type": "string", "minLength": 1},
+        "max_turns": {"type": "integer", "minimum": 1},
+        "simulated_user_message": {"type": "string", "minLength": 1},
+        "teaching_goals": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "oracle_success_conditions": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "expected_outputs": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/expected_output"}
+        },
+        "checker": {"$ref": "#/$defs/checker"},
+        "learning_artifacts": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/learning_artifact"}
+        },
+        "environment_refs": {"$ref": "#/$defs/environment_refs"},
+        "environment": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "files": {
+              "type": "array",
+              "items": {"$ref": "#/$defs/environment_file"}
+            },
+            "links": {
+              "type": "array",
+              "items": {"$ref": "#/$defs/environment_link"}
+            },
+            "tools": {
+              "type": "array",
+              "items": {"type": "object", "additionalProperties": true}
+            },
+            "services": {
+              "type": "array",
+              "items": {"type": "object", "additionalProperties": true}
+            },
+            "tool_endpoints": {
+              "type": "array",
+              "items": {"type": "object", "additionalProperties": true}
+            },
+            "packages": {
+              "type": "array",
+              "items": {"type": "string"}
+            },
+            "sandbox_files": {
+              "type": "array",
+              "items": {"type": "string"}
+            },
+            "env_vars": {
+              "type": "object",
+              "additionalProperties": {"type": "string"}
+            },
+            "timeout_seconds": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    "heldout_task": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["task_id", "user_message"],
+      "properties": {
+        "task_id": {"type": "string", "minLength": 1},
+        "user_message": {"type": "string", "minLength": 1},
+        "hidden_environment_refs": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "expected_behavior": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "automatic_checks": {
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      }
+    }
+  }
+}
